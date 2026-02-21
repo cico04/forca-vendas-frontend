@@ -1,8 +1,16 @@
 import 'package:flutter/material.dart';
-import 'screens/home_screen.dart';
+import 'package:provider/provider.dart';
+import 'package:app_recompensas/home_screen.dart';
+import 'package:app_recompensas/screens/login_screen.dart';
+import 'package:app_recompensas/services/auth_service.dart';
 
 void main() {
-  runApp(const MyApp());
+  runApp(
+    ChangeNotifierProvider(
+      create: (_) => AuthService(),
+      child: const MyApp(),
+    ),
+  );
 }
 
 class MyApp extends StatelessWidget {
@@ -10,9 +18,17 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const MaterialApp(
+    final auth = context.watch<AuthService>();
+
+    return MaterialApp(
       debugShowCheckedModeBanner: false,
-      home: HomeScreen(),
+      title: 'Força de Vendas',
+      theme: ThemeData(
+        primarySwatch: Colors.blue,
+      ),
+      home: auth.isAuthenticated
+          ? const HomeScreen()
+          : const LoginScreen(),
     );
   }
 }

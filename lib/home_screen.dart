@@ -1,18 +1,23 @@
 import 'package:flutter/material.dart';
-import '../widgets/sales_chart.dart';
-import '../widgets/summary_cards.dart';
-import '../widgets/recent_activity.dart';
+import 'package:provider/provider.dart';
+
+import 'package:app_recompensas/services/auth_service.dart';
+import 'package:app_recompensas/widgets/sales_chart.dart';
+import 'package:app_recompensas/widgets/summary_cards.dart';
+import 'package:app_recompensas/widgets/recent_activity.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final auth = context.watch<AuthService>();
+
     return Scaffold(
       backgroundColor: const Color(0xFFF4F6FA),
       body: Column(
         children: [
-          // HEADER COM GRADIENTE
+          // 🔵 HEADER ORIGINAL COM GRADIENTE (mantido)
           Container(
             padding: const EdgeInsets.only(
                 top: 50, left: 20, right: 20, bottom: 30),
@@ -35,29 +40,46 @@ class HomeScreen extends StatelessWidget {
               children: [
                 const CircleAvatar(
                   radius: 28,
-                  backgroundImage: NetworkImage(
-                    "https://i.pravatar.cc/150?img=3",
-                  ),
+                  backgroundImage: AssetImage('assets/user.png'),
                 ),
                 const SizedBox(width: 12),
-                const Expanded(
+                Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text("Olá,",
-                          style: TextStyle(
-                              color: Colors.white70,
-                              fontSize: 14)),
-                      Text("João Silva",
-                          style: TextStyle(
-                              color: Colors.white,
-                              fontSize: 20,
-                              fontWeight: FontWeight.bold)),
+                      const Text(
+                        "Olá,",
+                        style: TextStyle(
+                          color: Colors.white70,
+                          fontSize: 14,
+                        ),
+                      ),
+                      Text(
+                        auth.userName,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 20,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
                     ],
                   ),
                 ),
+
+                // 🔔 Notificação mantida
                 const Icon(Icons.notifications,
-                    color: Colors.white, size: 28)
+                    color: Colors.white, size: 28),
+
+                const SizedBox(width: 12),
+
+                // 🚪 Logout discreto adicionado (sem quebrar layout)
+                GestureDetector(
+                  onTap: () {
+                    context.read<AuthService>().logout();
+                  },
+                  child: const Icon(Icons.logout,
+                      color: Colors.white, size: 26),
+                ),
               ],
             ),
           ),
@@ -80,6 +102,8 @@ class HomeScreen extends StatelessWidget {
           )
         ],
       ),
+
+      // 🔻 MENU INFERIOR ORIGINAL (100% mantido)
       bottomNavigationBar: BottomNavigationBar(
         selectedItemColor: const Color(0xFF1E88E5),
         unselectedItemColor: Colors.grey,
