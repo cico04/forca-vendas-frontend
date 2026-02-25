@@ -5,22 +5,33 @@ import 'package:app_recompensas/services/auth_service.dart';
 import 'package:app_recompensas/widgets/sales_chart.dart';
 import 'package:app_recompensas/widgets/summary_cards.dart';
 import 'package:app_recompensas/widgets/recent_activity.dart';
+import 'package:app_recompensas/screens/clients_screen.dart';
 
-class HomeScreen extends StatelessWidget {
+class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
+
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  int _selectedIndex = 0;
 
   @override
   Widget build(BuildContext context) {
     final auth = context.watch<AuthService>();
 
-    return Scaffold(
-      backgroundColor: const Color(0xFFF4F6FA),
-      body: Column(
+    final List<Widget> _pages = [
+      // 🔵 HOME ORIGINAL
+      Column(
         children: [
-          // 🔵 HEADER ORIGINAL COM GRADIENTE (mantido)
           Container(
             padding: const EdgeInsets.only(
-                top: 50, left: 20, right: 20, bottom: 30),
+              top: 50,
+              left: 20,
+              right: 20,
+              bottom: 30,
+            ),
             decoration: const BoxDecoration(
               gradient: LinearGradient(
                 colors: [
@@ -49,10 +60,7 @@ class HomeScreen extends StatelessWidget {
                     children: [
                       const Text(
                         "Olá,",
-                        style: TextStyle(
-                          color: Colors.white70,
-                          fontSize: 14,
-                        ),
+                        style: TextStyle(color: Colors.white70, fontSize: 14),
                       ),
                       Text(
                         auth.userName,
@@ -65,27 +73,22 @@ class HomeScreen extends StatelessWidget {
                     ],
                   ),
                 ),
-
-                // 🔔 Notificação mantida
-                const Icon(Icons.notifications,
-                    color: Colors.white, size: 28),
-
+                const Icon(Icons.notifications, color: Colors.white, size: 28),
                 const SizedBox(width: 12),
-
-                // 🚪 Logout discreto adicionado (sem quebrar layout)
                 GestureDetector(
                   onTap: () {
                     context.read<AuthService>().logout();
                   },
-                  child: const Icon(Icons.logout,
-                      color: Colors.white, size: 26),
+                  child: const Icon(
+                    Icons.logout,
+                    color: Colors.white,
+                    size: 26,
+                  ),
                 ),
               ],
             ),
           ),
-
           const SizedBox(height: 16),
-
           Expanded(
             child: SingleChildScrollView(
               child: Column(
@@ -99,25 +102,48 @@ class HomeScreen extends StatelessWidget {
                 ],
               ),
             ),
-          )
+          ),
         ],
       ),
 
-      // 🔻 MENU INFERIOR ORIGINAL (100% mantido)
+      // 👥 CLIENTES
+      const ClientsScreen(),
+
+      // 🛒 PEDIDOS (placeholder)
+      const Center(child: Text("Pedidos")),
+
+      // 📦 PRODUTOS (placeholder)
+      const Center(child: Text("Produtos")),
+
+      // ⚙ CONFIG (placeholder)
+      const Center(child: Text("Configurações")),
+    ];
+
+    return Scaffold(
+      backgroundColor: const Color.fromRGBO(244, 246, 250, 1),
+      body: _pages[_selectedIndex],
+
       bottomNavigationBar: BottomNavigationBar(
+        currentIndex: _selectedIndex,
+        onTap: (index) {
+          setState(() {
+            _selectedIndex = index;
+          });
+        },
         selectedItemColor: const Color(0xFF1E88E5),
         unselectedItemColor: Colors.grey,
         items: const [
+          BottomNavigationBarItem(icon: Icon(Icons.home), label: "Início"),
+          BottomNavigationBarItem(icon: Icon(Icons.people), label: "Clientes"),
           BottomNavigationBarItem(
-              icon: Icon(Icons.home), label: "Início"),
+            icon: Icon(Icons.shopping_cart),
+            label: "Pedidos",
+          ),
           BottomNavigationBarItem(
-              icon: Icon(Icons.shopping_cart), label: "Pedidos"),
-          BottomNavigationBarItem(
-              icon: Icon(Icons.inventory), label: "Produtos"),
-          BottomNavigationBarItem(
-              icon: Icon(Icons.people), label: "Clientes"),
-          BottomNavigationBarItem(
-              icon: Icon(Icons.settings), label: "Config"),
+            icon: Icon(Icons.inventory),
+            label: "Produtos",
+          ),
+          BottomNavigationBarItem(icon: Icon(Icons.settings), label: "Config"),
         ],
       ),
     );
